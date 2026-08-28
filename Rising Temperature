@@ -1,0 +1,65 @@
+197. Rising Temperature
+Solved
+Easy
+Topics
+premium lock icon
+Companies
+SQL Schema
+Pandas Schema
+Table: Weather
+
++---------------+---------+
+| Column Name   | Type    |
++---------------+---------+
+| id            | int     |
+| recordDate    | date    |
+| temperature   | int     |
++---------------+---------+
+id is the column with unique values for this table.
+There are no different rows with the same recordDate.
+This table contains information about the temperature on a certain day.
+ 
+
+Write a solution to find all dates' id with higher temperatures compared to its previous dates (yesterday).
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+ 
+
+Example 1:
+
+Input: 
+Weather table:
++----+------------+-------------+
+| id | recordDate | temperature |
++----+------------+-------------+
+| 1  | 2015-01-01 | 10          |
+| 2  | 2015-01-02 | 25          |
+| 3  | 2015-01-03 | 20          |
+| 4  | 2015-01-04 | 30          |
++----+------------+-------------+
+Output: 
++----+
+| id |
++----+
+| 2  |
+| 4  |
++----+
+Explanation: 
+In 2015-01-02, the temperature was higher than the previous day (10 -> 25).
+In 2015-01-04, the temperature was higher than the previous day (20 -> 30).
+
+SELECT we.id 
+FROM Weather as we
+JOIN Weather as w
+  ON we.recordDate = DATE_ADD(w.recordDate, INTERVAL 1 DAY)
+WHERE we.temperature > w.temperature;
+
+
+
+What it does: This defines the strict rule for matching rows between your two table copies (we and w).How it works: The DATE_ADD() 
+function takes a date from the w table and adds exactly 1 DAY to it. The ON clause then matches that new date to a date in the we table.
+The Logic: If w.recordDate is January 1st, adding 1 day makes it January 2nd. The query looks for a row in we.recordDate that equals 
+January 2nd. Therefore, w represents yesterday and we represents today.
