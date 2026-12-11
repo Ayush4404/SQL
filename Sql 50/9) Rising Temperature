@@ -1,0 +1,92 @@
+197. Rising Temperature
+Solved
+Easy
+Topics
+premium lock icon
+Companies
+SQL Schema
+Pandas Schema
+Table: Weather
+
++---------------+---------+
+| Column Name   | Type    |
++---------------+---------+
+| id            | int     |
+| recordDate    | date    |
+| temperature   | int     |
++---------------+---------+
+id is the column with unique values for this table.
+There are no different rows with the same recordDate.
+This table contains information about the temperature on a certain day.
+ 
+
+Write a solution to find all dates' id with higher temperatures compared to its previous calendar dates (yesterday).
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+ 
+
+Example 1:
+
+Input: 
+Weather table:
++----+------------+-------------+
+| id | recordDate | temperature |
++----+------------+-------------+
+| 1  | 2015-01-01 | 10          |
+| 2  | 2015-01-02 | 25          |
+| 3  | 2015-01-03 | 20          |
+| 4  | 2015-01-04 | 30          |
++----+------------+-------------+
+Output: 
++----+
+| id |
++----+
+| 2  |
+| 4  |
++----+
+Explanation: 
+In 2015-01-02, the temperature was higher than the previous day (10 -> 25).
+In 2015-01-04, the temperature was higher than the previous day (20 -> 30).
+
+To find days where the temperature changed compared to the previous day, the database needs to compare two different rows from the same table side-by-side. Here is a step-by-step breakdown of how the corrected query works and why your original version failed.
+
+1. Creating Two Copies of the Table (Self-Join)
+
+sql
+FROM Weather AS w
+JOIN Weather AS wn
+Use code with caution.
+• What it does: Imagine making two identical copies of your Weather table. w represents "Today" and wn represents "Yesterday".
+• Why ON w.id = wn.id failed: If you match rows where id equals id, you are gluing Row 1 to Row 1, and Row 2 to Row 2. You end up comparing January 2nd's weather to January 2nd's weather, rather than comparing January 2nd to January 1st.
+
+2. Pairing "Today" with "Yesterday"
+
+sql
+ON DATEDIFF(w.recordDate, wn.recordDate) = 1
+Use code with caution.
+• What it does: Instead of matching by id, we match rows where the date in table w is exactly 1 day after the date in table wn.
+• How DATEDIFF works: DATEDIFF(date1, date2) subtracts date2 from date1 (w.recordDate - wn.recordDate). If w is Jan 2 and wn is Jan 1, the difference is 1, so those two rows get paired together.
+• Why wn.recordDate + 1 failed: In MySQL, adding + 1 converts a date into a plain number. Adding 1 to 2026-01-31 yields 20260132 instead of rolling over to 2026-02-01, breaking month-end comparisons.
+
+3. Comparing the Temperatures
+
+sql
+WHERE w.temperature > wn.temperature
+Use code with caution.
+• What it does: Now that "Today" (w) and "Yesterday" (wn) are sitting side-by-side in the same combined row, the WHERE clause filters for rows where Today's temperature is higher than Yesterday's.
+• Example Walk-Through:
+Suppose your table has two rows:
+	• ID 1: 2026-01-01, Temp: 10
+	• ID 2: 2026-01-02, Temp: 25
+
+	1. The JOIN pairs ID 2 (w) with ID 1 (wn) because Jan 2 - Jan 1 = 1 day.
+	2. The WHERE clause checks if 25 > 10 (w.temperature > wn.temperature). It is True.
+
+  SELECT w.id as Id
+FROM Weather as w
+JOIN Weather as wn
+ON DATEDIFF(w.recordDate,wn.recordDate)=1
+WHERE w.temperature>wn.temperature
